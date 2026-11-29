@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.4.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.3.0...v3.4.0) (2026-11-29)
+
+
+### Features
+
+* **changelog:** link merged pull requests in release notes ([8b2e974](https://github.com/adrighem/ha-kpn-experia-v10/commit/8b2e97459900ad284da9c32a6997cd7c1e402e85))
+
+
+### Bug Fixes
+
+* **changelog:** keep component names in release notes ([1822ef5](https://github.com/adrighem/ha-kpn-experia-v10/commit/1822ef52386d1049239c97abf14a2459e0b10d3a))
+
 ## [3.3.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.5...v3.3.0) (2026-10-25)
 
 
