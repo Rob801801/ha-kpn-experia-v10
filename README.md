@@ -21,6 +21,16 @@ This integration wrangles your ZTE H369A (Experia Box v10) into Home Assistant. 
 
 ## 📦 Installation
 
+### Device tracker attributes
+
+Each scanner entity exposes `ip` (preferring IPv4), `ip_assignment`
+(`dynamic`, `reserved`, `static`, or `unknown`) and `connection_type`
+(`ethernet`, `wifi`, or `unknown`). Guest Wi-Fi is reported as `wifi`.
+DHCP reservations are cached for five minutes. If their lookup fails, DHCP
+assignment is `unknown` until the next successful refresh; device discovery
+continues. Disconnected clients retain the metadata reported by the router,
+which describes their last known connection rather than a current link.
+
 Grab it via [HACS](https://hacs.xyz/):
 
 1. HACS > Integrations > 3 dots (top right) > Custom repositories.
