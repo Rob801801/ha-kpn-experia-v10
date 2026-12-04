@@ -382,26 +382,29 @@ class ExperiaBoxV10Api:
         # ssw_sta alone also occurs on Ethernet clients, so is not evidence.
         return "wifi" if parent_is_wifi else "unknown"
 
+    def _ip_assignment(self, mac: str, ip: str, source: str) -> str:
+        """Classify how a client got its IPv4 address; unknown without evidence."""
+        reserved = self._reserved_macs is not None and mac in self._reserved_macs
+        if ip and ":" not in ip:
+            if source == "static":
+                return "static"
+            if reserved:
+                return "reserved"
+            if source == "dhcp" and self._reserved_macs is not None:
+                return "dynamic"
+            return "unknown"
+        # An offline client may have no IPv4 address but still has a reservation.
+        return "reserved" if reserved else "unknown"
+
     def _store_device(self, record: dict, results: dict[str, Device], connection: str) -> None:
         """Build snapshot metadata, preserving IPv4 across duplicate MAC records."""
         mac = str(record["PhysAddress"]).upper()
         previous = results.get(mac)
         ip = str(record.get("IPAddress") or "")
         source = str(record.get("IPAddressSource") or "").lower()
-        assignment = "unknown"
-        if ip and ":" not in ip:
-            if source == "static":
-                assignment = "static"
-            elif self._reserved_macs is not None and mac in self._reserved_macs:
-                assignment = "reserved"
-            elif source == "dhcp" and self._reserved_macs is not None:
-                assignment = "dynamic"
-        elif previous and previous.ip and ":" not in previous.ip:
-            ip = previous.ip
-            assignment = previous.ip_assignment
-        elif self._reserved_macs is not None and mac in self._reserved_macs:
-            # An offline client may have no address but still has a reservation.
-            assignment = "reserved"
+        assignment = self._ip_assignment(mac, ip, source)
+        if previous and previous.ip and ":" not in previous.ip and (not ip or ":" in ip):
+            ip, assignment = previous.ip, previous.ip_assignment
         if previous and connection == "unknown":
             connection = previous.connection_type
         results[mac] = Device(
